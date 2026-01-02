@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camilo Reyes - Sistema de Gestión Financiera</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-dark: #0f2647;
+            --primary-light: #2d4a8c;
+            --secondary: #00b894;
+            --secondary-dark: #00a085;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --info: #0984e3;
+            --light: #f8f9fa;
+            --dark: #2d3436;
+            --gray-light: #dfe6e9;
+            --gray: #636e72;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-dark: rgba(0, 0, 0, 0.2);
+            --gradient-primary: linear-gradient(135deg, #1a365d 0%, #2d4a8c 100%);
+            --gradient-secondary: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            --gradient-accent: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 25px 0;
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px rgba(26, 54, 93, 0.2);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-secondary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .logo-icon i {
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tabs-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 5px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px var(--shadow);
+            overflow: hidden;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 200px;
+            padding: 16px 24px;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab:hover {
+            background: rgba(26, 54, 93, 0.05);
+            color: var(--primary);
+        }
+
+        .tab.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 54, 93, 0.2);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 3px;
+            background: var(--secondary);
+            border-radius: 2px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .capital-section {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .capital-display {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .capital-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .capital-amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .capital-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .btn-accent {
+            background: var(--gradient-accent);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+        }
+
+        .btn-light {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--gray-light);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: 0 4px 20px var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px var(--shadow-dark);
+        }
+
+        .stat-card.clients { border-color: var(--info); }
+        .stat-card.capital { border-color: var(--warning); }
+        .stat-card.earnings { border-color: var(--success); }
+        .stat-card.debt { border-color: var(--danger); }
+        .stat-card.socios { border-color: var(--accent); }
+        .stat-card.net { border-color: var(--secondary); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-card.clients .stat-icon { background: var(--info); }
+        .stat-card.capital .stat-icon { background: var(--warning); }
+        .stat-card.earnings .stat-icon { background: var(--success); }
+        .stat-card.debt .stat-icon { background: var(--danger); }
+        .stat-card.socios .stat-icon { background: var(--accent); }
+        .stat-card.net .stat-icon { background: var(--secondary); }
+
+        .stat-title {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 10px 0;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        .form-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .form-card .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius-sm);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .payment-breakdown {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--border-radius-sm);
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .breakdown-item {
+            background: white;
+            padding: 15px;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 4px 20px var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            min-width: 300px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 16px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark);
+            border-bottom: 2px solid var(--gray-light);
+            background: #f8f9fa;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        tr:hover {
+            background: rgba(26, 54, 93, 0.03);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, #00b89420 0%, #00b89440 100%);
+            color: var(--success);
+        }
+
+        .status-delayed {
+            background: linear-gradient(135deg, #e1705520 0%, #e1705540 100%);
+            color: var(--danger);
+        }
+
+        .status-paid {
+            background: linear-gradient(135deg, #0984e320 0%, #0984e340 100%);
+            color: var(--info);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            background: var(--light);
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-btn.pay { color: var(--success); }
+        .action-btn.delete { color: var(--danger); }
+        .action-btn.view { color: var(--info); }
+        .action-btn.whatsapp { color: #25D366; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .receipt {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 2px solid var(--primary);
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed var(--gray-light);
+        }
+
+        .receipt-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .receipt-body {
+            margin-bottom: 30px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .receipt-footer {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px dashed var(--gray-light);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .user-actions {
+                justify-content: center;
+            }
+            
+            .capital-section {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                min-width: 100%;
+            }
+            
+            .capital-amount {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            .stat-value {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* Notificaciones */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: var(--border-radius-sm);
+            z-index: 10000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            max-width: 400px;
+        }
+
+        .notification i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Camilo Reyes</h1>
+                        <p>Sistema de Gestión Financiera</p>
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <button class="btn btn-success" id="add-capital-btn">
+                        <i class="fas fa-plus-circle"></i> Añadir Capital
+                    </button>
+                    <button class="btn btn-warning" id="withdraw-btn">
+                        <i class="fas fa-hand-holding-usd"></i> Retirar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <div class="tabs">
+                <button class="tab active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </button>
+                <button class="tab" data-tab="prestamos">
+                    <i class="fas fa-hand-holding-usd"></i> Préstamos
+                </button>
+                <button class="tab" data-tab="socios">
+                    <i class="fas fa-handshake"></i> Socios
+                </button>
+                <button class="tab" data-tab="reportes">
+                    <i class="fas fa-chart-bar"></i> Reportes
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <div class="capital-section">
+                <div class="capital-display">
+                    <span class="capital-label">Capital Disponible</span>
+                    <div class="capital-amount" id="current-capital">$ 0</div>
+                </div>
+                <div class="capital-actions">
+                    <button class="btn btn-primary" id="edit-capital-btn">
+                        <i class="fas fa-edit"></i> Establecer Capital
+                    </button>
+                    <button class="btn btn-light" id="view-transactions-btn">
+                        <i class="fas fa-history"></i> Transacciones
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card clients">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-title">Clientes Activos</div>
+                            <div class="stat-value" id="client-count">0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend">
+                        <span>0 este mes</span>
+                    </div>
+                </div>
+
+                <div class="stat-card capital">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-title">Capital en Circulación</div>
+                            <div class="stat-value" id="outstanding-capital">$ 0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend">
+                        <span>$0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card earnings">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-title">Ganancias Brutas</div>
+                            <div class="stat-value" id="total-earnings">$ 0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend">
+                        <span>$0</span>
+                    </div>
+                </div>
+
+                <div class="stat-card socios">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-title">Deuda con Socios</div>
+                            <div class="stat-value" id="deuda-socios">$ 0</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                    </div>
+                    <div class="stat-trend">
+                        <span>$0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Préstamos Tab -->
+        <div class="tab-content" id="prestamos">
+            <div class="dashboard">
+                <!-- Formulario de Nuevo Préstamo -->
+                <div class="form-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-plus-circle"></i> Nuevo Préstamo
+                    </h3>
+                    <form id="loan-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Nombre del Cliente</label>
+                                <input type="text" class="form-control" id="client-name" placeholder="Ingrese nombre completo" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Contacto</label>
+                                <input type="tel" class="form-control" id="client-contact" placeholder="Teléfono" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Monto del Préstamo</label>
+                                <input type="number" class="form-control" id="loan-amount" placeholder="$" min="10000" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Interés %</label>
+                                <select class="form-control" id="loan-interest" required>
+                                    <option value="0.10">10%</option>
+                                    <option value="0.12">12%</option>
+                                    <option value="0.15">15%</option>
+                                    <option value="0.18">18%</option>
+                                    <option value="0.20" selected>20%</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Fecha del Préstamo</label>
+                                <input type="date" class="form-control" id="loan-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Método de Pago</label>
+                                <select class="form-control" id="payment-method" required>
+                                    <option value="semanal">Semanal</option>
+                                    <option value="quincenal">Quincenal</option>
+                                    <option value="mensual" selected>Mensual</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Número de Cuotas</label>
+                                <select class="form-control" id="payment-periods" required>
+                                    <option value="1">1 cuota</option>
+                                    <option value="2">2 cuotas</option>
+                                    <option value="3">3 cuotas</option>
+                                    <option value="4">4 cuotas</option>
+                                    <option value="5">5 cuotas</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Notas</label>
+                                <textarea class="form-control" id="loan-notes" placeholder="Notas adicionales..." rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="payment-breakdown">
+                            <h4 style="margin-bottom: 15px; color: var(--primary);">Resumen del Préstamo</h4>
+                            <div class="breakdown-grid">
+                                <div class="breakdown-item">
+                                    <div style="font-size: 0.9rem; color: var(--gray);">Intereses Totales</div>
+                                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--warning);" id="loan-interest-display">$ 0</div>
+                                </div>
+                                <div class="breakdown-item">
+                                    <div style="font-size: 0.9rem; color: var(--gray);">Total a Pagar</div>
+                                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--primary);" id="total-to-pay-display">$ 0</div>
+                                </div>
+                                <div class="breakdown-item">
+                                    <div style="font-size: 0.9rem; color: var(--gray);">Valor por Cuota</div>
+                                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--success);" id="installment-amount-display">$ 0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 25px; width: 100%;">
+                            <i class="fas fa-save"></i> Registrar Préstamo
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabla de Préstamos -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 style="margin: 0; font-weight: 600;">Préstamos Activos</h3>
+                        <div style="display: flex; gap: 15px; align-items: center;">
+                            <div class="table-filters">
+                                <select class="form-control" id="status-filter" style="width: 180px;">
+                                    <option value="all">Todos los estados</option>
+                                    <option value="active">Activo</option>
+                                    <option value="delayed">Atrasado</option>
+                                    <option value="paid">Pagado</option>
+                                </select>
+                                <button class="btn btn-success" id="export-excel-btn">
+                                    <i class="fas fa-file-excel"></i> Excel
+                                </button>
+                            </div>
+                            <div class="search-box">
+                                <input type="text" class="search-input" id="search-input" placeholder="Buscar cliente...">
+                                <button class="search-button">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Monto</th>
+                                    <th>Interés</th>
+                                    <th>Total</th>
+                                    <th>Cuota</th>
+                                    <th>Pagadas</th>
+                                    <th>Próximo Pago</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loans-table-body">
+                                <!-- Los datos se cargan aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Socios Tab -->
+        <div class="tab-content" id="socios">
+            <div class="dashboard">
+                <!-- Formulario de Socio -->
+                <div class="form-card">
+                    <h3 class="card-title">
+                        <i class="fas fa-user-tie"></i> Nuevo Socio Capitalista
+                    </h3>
+                    <form id="socio-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Nombre del Socio</label>
+                                <input type="text" class="form-control" id="socio-name" placeholder="Nombre completo" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Contacto</label>
+                                <input type="tel" class="form-control" id="socio-contact" placeholder="Teléfono" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Monto Recibido</label>
+                                <input type="number" class="form-control" id="socio-amount" placeholder="$" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Interés al Socio %</label>
+                                <select class="form-control" id="socio-interest" required>
+                                    <option value="0.01">1%</option>
+                                    <option value="0.02">2%</option>
+                                    <option value="0.03">3%</option>
+                                    <option value="0.04">4%</option>
+                                    <option value="0.05" selected>5%</option>
+                                    <option value="0.06">6%</option>
+                                    <option value="0.07">7%</option>
+                                    <option value="0.08">8%</option>
+                                    <option value="0.09">9%</option>
+                                    <option value="0.10">10%</option>
+                                    <option value="0.12">12%</option>
+                                    <option value="0.15">15%</option>
+                                    <option value="0.18">18%</option>
+                                    <option value="0.20">20%</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Tu Ganancia al Prestar %</label>
+                                <select class="form-control" id="socio-lending-rate" required>
+                                    <option value="0.05">5%</option>
+                                    <option value="0.10">10%</option>
+                                    <option value="0.15">15%</option>
+                                    <option value="0.20" selected>20%</option>
+                                    <option value="0.25">25%</option>
+                                    <option value="0.30">30%</option>
+                                    <option value="0.35">35%</option>
+                                    <option value="0.40">40%</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Plazo (Meses)</label>
+                                <select class="form-control" id="socio-periods" required>
+                                    <option value="1">1 mes</option>
+                                    <option value="3">3 meses</option>
+                                    <option value="6" selected>6 meses</option>
+                                    <option value="12">12 meses</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Fecha de Inicio</label>
+                                <input type="date" class="form-control" id="socio-start-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Método de Pago</label>
+                                <select class="form-control" id="socio-payment-method" required>
+                                    <option value="mensual">Mensual</option>
+                                    <option value="quincenal">Quincenal</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="payment-breakdown">
+                            <h4 style="margin-bottom: 15px; color: var(--primary);">Resumen del Socio</h4>
+                            <div class="breakdown-grid">
+                                <div class="breakdown-item">
+                                    <div style="font-size: 0.9rem; color: var(--gray);">Interés Total al Socio</div>
+                                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--warning);" id="socio-interest-display">$ 0</div>
+                                </div>
+                                <div class="breakdown-item">
+                                    <div style="font-size: 0.9rem; color: var(--gray);">Total a Pagar</div>
+                                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--primary);" id="socio-total-pagar">$ 0</div>
+                                </div>
+                                <div class="breakdown-item">
+                                    <div style="font-size: 0.9rem; color: var(--gray);">Tu Ganancia Neta</div>
+                                    <div style="font-size: 1.2rem; font-weight: 600; color: var(--success);" id="socio-ganancia-neta">$ 0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-accent" style="margin-top: 25px; width: 100%;">
+                            <i class="fas fa-handshake"></i> Registrar Socio
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabla de Socios -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3 style="margin: 0; font-weight: 600;">Socios Registrados</h3>
+                        <div class="search-box">
+                            <input type="text" class="search-input" placeholder="Buscar socio...">
+                            <button class="search-button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Socio</th>
+                                    <th>Monto</th>
+                                    <th>Interés</th>
+                                    <th>Tu Ganancia</th>
+                                    <th>Cuota</th>
+                                    <th>Restante</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="socios-table-body">
+                                <!-- Los datos se cargan aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reportes Tab -->
+        <div class="tab-content" id="reportes">
+            <div class="form-card">
+                <h3 class="card-title">
+                    <i class="fas fa-chart-bar"></i> Reportes Financieros
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Reporte</label>
+                        <select class="form-control" id="report-type">
+                            <option value="mensual">Mensual</option>
+                            <option value="trimestral">Trimestral</option>
+                            <option value="anual">Anual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mes</label>
+                        <input type="month" class="form-control" id="report-month">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-success" id="generate-report-btn" style="height: 46px; width: 100%;">
+                            <i class="fas fa-file-excel"></i> Generar Reporte
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Gestión de Capital -->
+    <div class="modal" id="capital-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Gestión de Capital</h3>
+                <button class="close-btn" id="close-capital-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Tipo de Operación</label>
+                    <select class="form-control" id="capital-action">
+                        <option value="add">Añadir Capital</option>
+                        <option value="withdraw">Retirar Ganancias</option>
+                        <option value="set">Establecer Capital</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Monto</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray);">$</span>
+                        <input type="number" class="form-control" id="capital-amount" placeholder="Ingrese el monto" style="padding-left: 35px;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-control" id="capital-description" placeholder="Descripción de la operación">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" class="form-control" id="capital-date">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" id="cancel-capital-btn">Cancelar</button>
+                <button class="btn btn-success" id="confirm-capital-btn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pago -->
+    <div class="modal" id="payment-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Registrar Pago</h3>
+                <button class="close-btn" id="close-payment-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="payment-info" style="margin-bottom: 25px; padding: 20px; background: var(--light); border-radius: var(--border-radius-sm);">
+                    <!-- La información del préstamo se carga aquí -->
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Monto del Pago</label>
+                    <input type="number" class="form-control" id="payment-amount" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha del Pago</label>
+                    <input type="date" class="form-control" id="payment-date" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" id="cancel-payment-btn">Cancelar</button>
+                <button class="btn btn-success" id="confirm-payment-btn">Registrar Pago</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Comprobante -->
+    <div class="modal" id="receipt-modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Comprobante de Pago</h3>
+                <button class="close-btn" id="close-receipt-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="receipt" id="receipt-content">
+                    <!-- El contenido del recibo se carga aquí -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="whatsapp-receipt-btn">
+                    <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
+                </button>
+                <button class="btn btn-primary" id="print-receipt-btn">
+                    <i class="fas fa-print"></i> Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======================================================================
+        // VARIABLES GLOBALES Y CONFIGURACIÓN
+        // ======================================================================
+        const STORAGE_KEY = 'financial_system_data_v5'; // Nueva versión
+        
+        let currentCapital = 0;
+        let loans = [];
+        let socios = [];
+        let capitalTransactions = [];
+        let selectedLoanIndex = null;
+
+        // ======================================================================
+        // FUNCIONES DE UTILIDAD
+        // ======================================================================
+        function formatCurrency(amount) {
+            return '$ ' + new Intl.NumberFormat('es-CO').format(Math.round(amount));
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-CO', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function calculateLoanDetails(amount, interest, periods) {
+            const totalInterest = amount * interest;
+            const totalToPay = amount + totalInterest;
+            const installment = totalToPay / periods;
+            
+            return {
+                totalInterest,
+                totalToPay,
+                installment
+            };
+        }
+
+        function calculateNextPayment(method, startDate = null) {
+            const today = new Date();
+            let nextPayment = startDate ? new Date(startDate) : new Date();
+            
+            switch(method) {
+                case 'semanal':
+                    nextPayment.setDate(today.getDate() + 7);
+                    break;
+                case 'quincenal':
+                    nextPayment.setDate(today.getDate() + 15);
+                    break;
+                case 'mensual':
+                default:
+                    nextPayment.setMonth(today.getMonth() + 1);
+                    break;
+            }
+            
+            return nextPayment.toISOString().split('T')[0];
+        }
+
+        function showNotification(message, type = 'info') {
+            // Eliminar notificaciones existentes
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            let bgColor, textColor, borderColor, icon;
+            
+            switch(type) {
+                case 'success':
+                    bgColor = '#d4edda';
+                    textColor = '#155724';
+                    borderColor = '#c3e6cb';
+                    icon = 'check-circle';
+                    break;
+                case 'error':
+                    bgColor = '#f8d7da';
+                    textColor = '#721c24';
+                    borderColor = '#f5c6cb';
+                    icon = 'exclamation-circle';
+                    break;
+                case 'warning':
+                    bgColor = '#fff3cd';
+                    textColor = '#856404';
+                    borderColor = '#ffeaa7';
+                    icon = 'exclamation-triangle';
+                    break;
+                default:
+                    bgColor = '#d1ecf1';
+                    textColor = '#0c5460';
+                    borderColor = '#bee5eb';
+                    icon = 'info-circle';
+            }
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${bgColor};
+                color: ${textColor};
+                padding: 15px 25px;
+                border-radius: var(--border-radius-sm);
+                border: 1px solid ${borderColor};
+                z-index: 10000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                animation: slideIn 0.3s ease;
+                display: flex;
+                align-items: center;
+                max-width: 400px;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span style="margin-left: 10px;">${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ======================================================================
+        // ALMACENAMIENTO DE DATOS
+        // ======================================================================
+        function saveData() {
+            const data = {
+                currentCapital,
+                loans,
+                socios,
+                capitalTransactions,
+                lastUpdate: new Date().toISOString()
+            };
+            
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                return true;
+            } catch (e) {
+                console.error('Error al guardar datos:', e);
+                showNotification('Error al guardar datos', 'error');
+                return false;
+            }
+        }
+
+        function loadData() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    currentCapital = data.currentCapital || 0;
+                    loans = data.loans || [];
+                    socios = data.socios || [];
+                    capitalTransactions = data.capitalTransactions || [];
+                    
+                    return true;
+                }
+            } catch (e) {
+                console.error('Error al cargar datos:', e);
+            }
+            
+            return false;
+        }
+
+        // ======================================================================
+        // INICIALIZACIÓN DEL SISTEMA - SIN MODAL VERDE
+        // ======================================================================
+        function initializeSystem() {
+            // Cargar datos existentes
+            const hasData = loadData();
+            
+            // Si no hay datos, inicializar con valores por defecto
+            if (!hasData) {
+                currentCapital = 0;
+                loans = [];
+                socios = [];
+                capitalTransactions = [];
+                saveData();
+                showNotification('Sistema listo. Por favor, establece tu capital inicial usando el botón "Establecer Capital"', 'info');
+            } else {
+                showNotification('Datos cargados correctamente', 'success');
+            }
+            
+            // Actualizar la interfaz
+            updateUI();
+            
+            // Configurar fecha por defecto
+            const today = new Date().toISOString().split('T')[0];
+            const loanDateInput = document.getElementById('loan-date');
+            const socioStartDateInput = document.getElementById('socio-start-date');
+            
+            if (loanDateInput) loanDateInput.value = today;
+            if (socioStartDateInput) socioStartDateInput.value = today;
+        }
+
+        // ======================================================================
+        // ACTUALIZACIÓN DE INTERFAZ
+        // ======================================================================
+        function updateUI() {
+            // Actualizar capital en dashboard
+            const currentCapitalElement = document.getElementById('current-capital');
+            if (currentCapitalElement) {
+                currentCapitalElement.textContent = formatCurrency(currentCapital);
+            }
+            
+            // Actualizar estadísticas
+            updateDashboard();
+            
+            // Renderizar tablas
+            renderLoansTable();
+            renderSociosTable();
+        }
+
+        function updateDashboard() {
+            // Calcular métricas
+            const activeLoans = loans.filter(loan => loan.status === 'active');
+            const totalLoans = activeLoans.reduce((sum, loan) => sum + loan.amount, 0);
+            const totalEarned = loans.reduce((sum, loan) => {
+                const totalPaid = loan.paidPeriods * loan.installment;
+                const capitalReturned = (loan.amount / loan.periods) * loan.paidPeriods;
+                return sum + (totalPaid - capitalReturned);
+            }, 0);
+            
+            const activeSocios = socios.filter(socio => socio.status === 'active');
+            const totalSocioDebt = activeSocios.reduce((sum, socio) => sum + socio.debtRemaining, 0);
+            
+            // Actualizar UI
+            const clientCountElement = document.getElementById('client-count');
+            const outstandingCapitalElement = document.getElementById('outstanding-capital');
+            const totalEarningsElement = document.getElementById('total-earnings');
+            const deudaSociosElement = document.getElementById('deuda-socios');
+            
+            if (clientCountElement) clientCountElement.textContent = activeLoans.length;
+            if (outstandingCapitalElement) outstandingCapitalElement.textContent = formatCurrency(totalLoans);
+            if (totalEarningsElement) totalEarningsElement.textContent = formatCurrency(totalEarned);
+            if (deudaSociosElement) deudaSociosElement.textContent = formatCurrency(totalSocioDebt);
+        }
+
+        // ======================================================================
+        // FUNCIONES DE PRÉSTAMOS
+        // ======================================================================
+        function updateLoanCalculations() {
+            const amountElement = document.getElementById('loan-amount');
+            const interestElement = document.getElementById('loan-interest');
+            const periodsElement = document.getElementById('payment-periods');
+            
+            if (!amountElement || !interestElement || !periodsElement) return;
+            
+            const amount = parseFloat(amountElement.value) || 0;
+            const interest = parseFloat(interestElement.value) || 0.20;
+            const periods = parseInt(periodsElement.value) || 1;
+            
+            if (amount > 0) {
+                const details = calculateLoanDetails(amount, interest, periods);
+                
+                const interestDisplay = document.getElementById('loan-interest-display');
+                const totalDisplay = document.getElementById('total-to-pay-display');
+                const installmentDisplay = document.getElementById('installment-amount-display');
+                
+                if (interestDisplay) interestDisplay.textContent = formatCurrency(details.totalInterest);
+                if (totalDisplay) totalDisplay.textContent = formatCurrency(details.totalToPay);
+                if (installmentDisplay) installmentDisplay.textContent = formatCurrency(details.installment);
+            }
+        }
+
+        function addNewLoan() {
+            const clientName = document.getElementById('client-name').value;
+            const contact = document.getElementById('client-contact').value;
+            const amount = parseFloat(document.getElementById('loan-amount').value);
+            const interest = parseFloat(document.getElementById('loan-interest').value);
+            const periods = parseInt(document.getElementById('payment-periods').value);
+            const method = document.getElementById('payment-method').value;
+            const loanDate = document.getElementById('loan-date').value;
+            const notes = document.getElementById('loan-notes').value;
+            
+            if (!clientName || !contact || !amount || amount <= 0) {
+                showNotification('Por favor complete todos los campos requeridos', 'error');
+                return;
+            }
+            
+            if (amount > currentCapital) {
+                showNotification(`Capital insuficiente para este préstamo. Capital disponible: ${formatCurrency(currentCapital)}`, 'error');
+                return;
+            }
+            
+            const details = calculateLoanDetails(amount, interest, periods);
+            const nextPayment = calculateNextPayment(method, loanDate);
+            
+            const newLoan = {
+                id: Date.now(),
+                clientName,
+                contact,
+                amount,
+                interest,
+                totalToPay: details.totalToPay,
+                installment: details.installment,
+                periods,
+                paidPeriods: 0,
+                debtRemaining: details.totalToPay,
+                status: "active",
+                nextPayment,
+                method,
+                startDate: loanDate,
+                notes,
+                payments: []
+            };
+            
+            // RESTAR EL MONTO DEL PRÉSTAMO AL CAPITAL ACTUAL
+            const previousCapital = currentCapital;
+            currentCapital -= amount;
+            
+            // Registrar transacción
+            capitalTransactions.push({
+                id: Date.now(),
+                date: loanDate,
+                type: 'loan',
+                amount: -amount,
+                description: `Préstamo a ${clientName}`,
+                previousCapital: previousCapital,
+                newCapital: currentCapital,
+                loanId: newLoan.id
+            });
+            
+            loans.push(newLoan);
+            
+            // Limpiar formulario
+            document.getElementById('loan-form').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('loan-date').value = today;
+            updateLoanCalculations();
+            
+            // Guardar datos
+            saveData();
+            
+            // Actualizar interfaz
+            updateUI();
+            
+            showNotification(`Préstamo registrado exitosamente a ${clientName}. Capital restante: ${formatCurrency(currentCapital)}`, 'success');
+        }
+
+        function renderLoansTable() {
+            const tbody = document.getElementById('loans-table-body');
+            
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (loans.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 40px; color: var(--gray);">
+                            <i class="fas fa-clipboard-list" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                            No hay préstamos registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            loans.forEach((loan, index) => {
+                const row = document.createElement('tr');
+                const statusClass = loan.status === 'active' ? 'status-active' : 
+                                  loan.status === 'delayed' ? 'status-delayed' : 'status-paid';
+                const statusText = loan.status === 'active' ? 'Activo' : 
+                                 loan.status === 'delayed' ? 'Atrasado' : 'Pagado';
+                
+                row.innerHTML = `
+                    <td>${loan.clientName}</td>
+                    <td>${formatCurrency(loan.amount)}</td>
+                    <td>${(loan.interest * 100)}%</td>
+                    <td>${formatCurrency(loan.totalToPay)}</td>
+                    <td>${formatCurrency(loan.installment)}</td>
+                    <td>${loan.paidPeriods}/${loan.periods}</td>
+                    <td>${formatDate(loan.nextPayment)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn pay" data-index="${index}" title="Registrar Pago">
+                                <i class="fas fa-cash-register"></i>
+                            </button>
+                            <button class="action-btn whatsapp" data-index="${index}" title="Enviar recordatorio">
+                                <i class="fab fa-whatsapp"></i>
+                            </button>
+                            <button class="action-btn delete" data-index="${index}" title="Eliminar">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // Agregar eventos a los botones de acción
+            tbody.querySelectorAll('.action-btn.pay').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    openPaymentModal(index);
+                });
+            });
+            
+            tbody.querySelectorAll('.action-btn.whatsapp').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    sendWhatsAppReminder(index);
+                });
+            });
+            
+            tbody.querySelectorAll('.action-btn.delete').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    if (confirm('¿Está seguro de eliminar este préstamo? Esto devolverá el capital al sistema.')) {
+                        deleteLoan(index);
+                    }
+                });
+            });
+        }
+
+        // ======================================================================
+        // FUNCIONES DE SOCIOS
+        // ======================================================================
+        function updateSocioCalculations() {
+            const amountElement = document.getElementById('socio-amount');
+            const interestElement = document.getElementById('socio-interest');
+            const lendingRateElement = document.getElementById('socio-lending-rate');
+            const periodsElement = document.getElementById('socio-periods');
+            
+            if (!amountElement || !interestElement || !lendingRateElement || !periodsElement) return;
+            
+            const amount = parseFloat(amountElement.value) || 0;
+            const interest = parseFloat(interestElement.value) || 0.05;
+            const lendingRate = parseFloat(lendingRateElement.value) || 0.25;
+            const periods = parseInt(periodsElement.value) || 1;
+            
+            if (amount > 0) {
+                const totalInterest = amount * interest;
+                const totalToPay = amount + totalInterest;
+                const monthlyPayment = totalToPay / periods;
+                const netProfit = (amount * lendingRate) - totalInterest;
+                
+                const interestDisplay = document.getElementById('socio-interest-display');
+                const totalDisplay = document.getElementById('socio-total-pagar');
+                const profitDisplay = document.getElementById('socio-ganancia-neta');
+                
+                if (interestDisplay) interestDisplay.textContent = formatCurrency(totalInterest);
+                if (totalDisplay) totalDisplay.textContent = formatCurrency(totalToPay);
+                if (profitDisplay) profitDisplay.textContent = formatCurrency(netProfit);
+            }
+        }
+
+        function addNewSocio() {
+            const name = document.getElementById('socio-name').value;
+            const contact = document.getElementById('socio-contact').value;
+            const amount = parseFloat(document.getElementById('socio-amount').value);
+            const interest = parseFloat(document.getElementById('socio-interest').value);
+            const lendingRate = parseFloat(document.getElementById('socio-lending-rate').value);
+            const periods = parseInt(document.getElementById('socio-periods').value);
+            const method = document.getElementById('socio-payment-method').value;
+            const startDate = document.getElementById('socio-start-date').value;
+            
+            if (!name || !contact || !amount || amount <= 0) {
+                showNotification('Por favor complete todos los campos requeridos', 'error');
+                return;
+            }
+            
+            const totalInterest = amount * interest;
+            const totalToPay = amount + totalInterest;
+            const monthlyPayment = totalToPay / periods;
+            const netProfit = (amount * lendingRate) - totalInterest;
+            const nextPayment = calculateNextPayment(method, startDate);
+            
+            const newSocio = {
+                id: Date.now(),
+                name,
+                contact,
+                amount,
+                interest,
+                lendingRate,
+                totalToPay,
+                monthlyPayment,
+                periods,
+                paidPeriods: 0,
+                debtRemaining: totalToPay,
+                status: "active",
+                nextPayment,
+                method,
+                startDate,
+                netProfit
+            };
+            
+            // SUMAR EL CAPITAL DEL SOCIO AL CAPITAL ACTUAL
+            const previousCapital = currentCapital;
+            currentCapital += amount;
+            
+            // Registrar transacción
+            capitalTransactions.push({
+                id: Date.now(),
+                date: startDate,
+                type: 'socio_in',
+                amount: amount,
+                description: `Capital recibido de socio ${name}`,
+                previousCapital: previousCapital,
+                newCapital: currentCapital,
+                socioId: newSocio.id
+            });
+            
+            socios.push(newSocio);
+            
+            // Limpiar formulario
+            document.getElementById('socio-form').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('socio-start-date').value = today;
+            updateSocioCalculations();
+            
+            // Guardar datos
+            saveData();
+            
+            // Actualizar interfaz
+            updateUI();
+            
+            showNotification(`Socio ${name} registrado exitosamente. Capital actual: ${formatCurrency(currentCapital)}`, 'success');
+        }
+
+        function renderSociosTable() {
+            const tbody = document.getElementById('socios-table-body');
+            
+            if (!tbody) return;
+            
+            tbody.innerHTML = '';
+            
+            if (socios.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 40px; color: var(--gray);">
+                            <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                            No hay socios registrados
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            socios.forEach((socio, index) => {
+                const row = document.createElement('tr');
+                const statusClass = socio.status === 'active' ? 'status-active' : 'status-paid';
+                const statusText = socio.status === 'active' ? 'Activo' : 'Pagado';
+                
+                row.innerHTML = `
+                    <td>${socio.name}</td>
+                    <td>${formatCurrency(socio.amount)}</td>
+                    <td>${(socio.interest * 100)}%</td>
+                    <td>${(socio.lendingRate * 100)}%</td>
+                    <td>${formatCurrency(socio.monthlyPayment)}</td>
+                    <td>${formatCurrency(socio.debtRemaining)}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn pay" data-index="${index}" title="Pagar Cuota">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // Agregar eventos a los botones de acción
+            tbody.querySelectorAll('.action-btn.pay').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    paySocioInstallment(index);
+                });
+            });
+        }
+
+        // ======================================================================
+        // GESTIÓN DE CAPITAL
+        // ======================================================================
+        function openCapitalModal(action) {
+            const modal = document.getElementById('capital-modal');
+            const actionSelect = document.getElementById('capital-action');
+            const amountInput = document.getElementById('capital-amount');
+            const descriptionInput = document.getElementById('capital-description');
+            
+            actionSelect.value = action;
+            
+            if (action === 'set') {
+                amountInput.value = currentCapital;
+                descriptionInput.value = 'Ajuste de capital';
+            } else {
+                amountInput.value = '';
+                descriptionInput.value = action === 'add' ? 'Inyección de capital' : 'Retiro de ganancias';
+            }
+            
+            // Establecer fecha actual por defecto
+            document.getElementById('capital-date').value = new Date().toISOString().split('T')[0];
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function handleCapitalOperation() {
+            const action = document.getElementById('capital-action').value;
+            const amount = parseFloat(document.getElementById('capital-amount').value);
+            const description = document.getElementById('capital-description').value;
+            const date = document.getElementById('capital-date').value;
+            
+            if (!amount || amount <= 0) {
+                showNotification('Ingrese un monto válido', 'error');
+                return;
+            }
+            
+            const previousCapital = currentCapital;
+            
+            switch(action) {
+                case 'add':
+                    currentCapital += amount;
+                    break;
+                case 'withdraw':
+                    if (amount > currentCapital) {
+                        showNotification(`Fondos insuficientes. Capital disponible: ${formatCurrency(currentCapital)}`, 'error');
+                        return;
+                    }
+                    currentCapital -= amount;
+                    break;
+                case 'set':
+                    currentCapital = amount;
+                    break;
+            }
+            
+            // Registrar transacción
+            capitalTransactions.push({
+                id: Date.now(),
+                date: date,
+                type: action,
+                amount: action === 'set' ? (currentCapital - previousCapital) : 
+                       action === 'add' ? amount : -amount,
+                description: description,
+                previousCapital: previousCapital,
+                newCapital: currentCapital
+            });
+            
+            // Guardar datos
+            saveData();
+            
+            // Actualizar interfaz
+            updateUI();
+            
+            // Cerrar modal
+            closeModal('capital-modal');
+            
+            showNotification(`Capital actualizado: ${formatCurrency(currentCapital)}`, 'success');
+        }
+
+        // ======================================================================
+        // GESTIÓN DE PAGOS
+        // ======================================================================
+        function openPaymentModal(index) {
+            selectedLoanIndex = index;
+            const loan = loans[index];
+            const modal = document.getElementById('payment-modal');
+            const infoDiv = document.getElementById('payment-info');
+            
+            infoDiv.innerHTML = `
+                <h4 style="margin-bottom: 10px; color: var(--primary);">${loan.clientName}</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <small style="color: var(--gray);">Monto Original</small>
+                        <div style="font-weight: 600;">${formatCurrency(loan.amount)}</div>
+                    </div>
+                    <div>
+                        <small style="color: var(--gray);">Deuda Restante</small>
+                        <div style="font-weight: 600; color: var(--danger);">${formatCurrency(loan.debtRemaining)}</div>
+                    </div>
+                    <div>
+                        <small style="color: var(--gray);">Cuota Actual</small>
+                        <div style="font-weight: 600; color: var(--success);">${formatCurrency(loan.installment)}</div>
+                    </div>
+                    <div>
+                        <small style="color: var(--gray);">Próximo Pago</small>
+                        <div style="font-weight: 600;">${formatDate(loan.nextPayment)}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('payment-amount').value = loan.installment;
+            document.getElementById('payment-date').value = new Date().toISOString().split('T')[0];
+            
+            modal.style.display = 'flex';
+        }
+
+        function handlePayment() {
+            if (selectedLoanIndex === null) return;
+            
+            const loan = loans[selectedLoanIndex];
+            const paymentAmount = parseFloat(document.getElementById('payment-amount').value);
+            const paymentDate = document.getElementById('payment-date').value;
+            
+            if (paymentAmount <= 0) {
+                showNotification('El monto del pago debe ser mayor que cero', 'error');
+                return;
+            }
+            
+            // Registrar el pago - AUMENTAR CAPITAL
+            const previousCapital = currentCapital;
+            currentCapital += paymentAmount;
+            
+            // Registrar transacción
+            capitalTransactions.push({
+                id: Date.now(),
+                date: paymentDate,
+                type: 'payment',
+                amount: paymentAmount,
+                description: `Pago de ${loan.clientName}`,
+                previousCapital: previousCapital,
+                newCapital: currentCapital,
+                loanId: loan.id
+            });
+            
+            loan.debtRemaining -= paymentAmount;
+            loan.paidPeriods += 1;
+            
+            // Calcular próxima fecha de pago
+            if (loan.paidPeriods < loan.periods) {
+                const nextDate = new Date(loan.nextPayment);
+                switch(loan.method) {
+                    case 'semanal':
+                        nextDate.setDate(nextDate.getDate() + 7);
+                        break;
+                    case 'quincenal':
+                        nextDate.setDate(nextDate.getDate() + 15);
+                        break;
+                    case 'mensual':
+                    default:
+                        nextDate.setMonth(nextDate.getMonth() + 1);
+                        break;
+                }
+                loan.nextPayment = nextDate.toISOString().split('T')[0];
+            } else {
+                loan.status = 'paid';
+            }
+            
+            // Guardar datos
+            saveData();
+            
+            // Mostrar comprobante
+            showReceipt(loan, paymentAmount, paymentDate);
+            
+            // Actualizar interfaz
+            updateUI();
+            
+            // Cerrar modal
+            closeModal('payment-modal');
+            
+            selectedLoanIndex = null;
+            
+            showNotification(`Pago registrado para ${loan.clientName}. Capital actual: ${formatCurrency(currentCapital)}`, 'success');
+        }
+
+        function paySocioInstallment(index) {
+            const socio = socios[index];
+            const amount = socio.monthlyPayment;
+            
+            if (amount > currentCapital) {
+                showNotification(`No hay suficiente capital para realizar este pago. Capital disponible: ${formatCurrency(currentCapital)}`, 'error');
+                return;
+            }
+            
+            if (confirm(`¿Confirmar pago de cuota a ${socio.name} por ${formatCurrency(amount)}?`)) {
+                // RESTAR EL PAGO AL SOCIO DEL CAPITAL
+                const previousCapital = currentCapital;
+                currentCapital -= amount;
+                
+                // Registrar transacción
+                capitalTransactions.push({
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'socio_payment',
+                    amount: -amount,
+                    description: `Pago a socio ${socio.name}`,
+                    previousCapital: previousCapital,
+                    newCapital: currentCapital,
+                    socioId: socio.id
+                });
+                
+                socio.debtRemaining -= amount;
+                socio.paidPeriods += 1;
+                
+                if (socio.debtRemaining <= 0) {
+                    socio.status = 'paid';
+                    socio.debtRemaining = 0;
+                }
+                
+                // Guardar datos
+                saveData();
+                
+                // Actualizar interfaz
+                updateUI();
+                
+                showNotification(`Pago registrado - Deuda restante: ${formatCurrency(socio.debtRemaining)}. Capital actual: ${formatCurrency(currentCapital)}`, 'success');
+            }
+        }
+
+        function deleteLoan(index) {
+            const loan = loans[index];
+            
+            // Si el préstamo está activo, devolver el capital pendiente al sistema
+            if (loan.status === 'active') {
+                const previousCapital = currentCapital;
+                const amountToReturn = loan.debtRemaining;
+                currentCapital += amountToReturn;
+                
+                // Registrar transacción
+                capitalTransactions.push({
+                    id: Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'loan_cancel',
+                    amount: amountToReturn,
+                    description: `Cancelación préstamo ${loan.clientName}`,
+                    previousCapital: previousCapital,
+                    newCapital: currentCapital,
+                    loanId: loan.id
+                });
+                
+                showNotification(`Préstamo cancelado. Capital devuelto: ${formatCurrency(amountToReturn)}`, 'warning');
+            }
+            
+            loans.splice(index, 1);
+            
+            // Guardar datos
+            saveData();
+            
+            // Actualizar interfaz
+            updateUI();
+            
+            showNotification(`Préstamo eliminado. Capital actual: ${formatCurrency(currentCapital)}`, 'success');
+        }
+
+        // ======================================================================
+        // COMPROBANTES Y WHATSAPP
+        // ======================================================================
+        function showReceipt(loan, paymentAmount, paymentDate) {
+            const receiptContent = document.getElementById('receipt-content');
+            const receiptNumber = `CR-${Date.now().toString().slice(-6)}`;
+            const remainingDebt = loan.debtRemaining;
+            const installmentsPaid = loan.paidPeriods;
+            
+            receiptContent.innerHTML = `
+                <div class="receipt-header">
+                    <h2 class="receipt-title">COMPROBANTE DE PAGO</h2>
+                    <p style="color: var(--gray);">Camilo Reyes - Sistema Financiero</p>
+                    <p style="color: var(--gray); font-size: 0.9rem;">${formatDate(paymentDate)}</p>
+                </div>
+                <div class="receipt-body">
+                    <div class="receipt-item">
+                        <strong>Número:</strong>
+                        <span>${receiptNumber}</span>
+                    </div>
+                    <div class="receipt-item">
+                        <strong>Cliente:</strong>
+                        <span>${loan.clientName}</span>
+                    </div>
+                    <div class="receipt-item">
+                        <strong>Teléfono:</strong>
+                        <span>${loan.contact}</span>
+                    </div>
+                    <div class="receipt-item">
+                        <strong>Fecha:</strong>
+                        <span>${formatDate(paymentDate)}</span>
+                    </div>
+                    <div class="receipt-item">
+                        <strong>Monto Pagado:</strong>
+                        <span style="color: var(--success); font-weight: 700;">${formatCurrency(paymentAmount)}</span>
+                    </div>
+                    <div class="receipt-item">
+                        <strong>Deuda Restante:</strong>
+                        <span>${formatCurrency(remainingDebt)}</span>
+                    </div>
+                    <div class="receipt-item">
+                        <strong>Cuotas Pagadas:</strong>
+                        <span>${installmentsPaid} de ${loan.periods}</span>
+                    </div>
+                </div>
+                <div class="receipt-footer">
+                    <p>¡Gracias por su pago puntual!</p>
+                    <p>Sistema de Gestión Financiera Camilo Reyes</p>
+                </div>
+            `;
+            
+            // Almacenar datos para WhatsApp
+            receiptContent.dataset.clientName = loan.clientName;
+            receiptContent.dataset.contact = loan.contact;
+            receiptContent.dataset.paymentAmount = paymentAmount;
+            
+            document.getElementById('receipt-modal').style.display = 'flex';
+        }
+
+        function printReceipt() {
+            const receiptContent = document.getElementById('receipt-content');
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Comprobante de Pago</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .receipt { max-width: 600px; margin: 0 auto; }
+                        .receipt-header { text-align: center; margin-bottom: 30px; }
+                        .receipt-title { color: #1a365d; font-size: 24px; }
+                        .receipt-item { display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #ddd; }
+                        .receipt-footer { text-align: center; margin-top: 40px; color: #666; font-size: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt">
+                        ${receiptContent.innerHTML}
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function sendWhatsAppReminder(index) {
+            const loan = loans[index];
+            const phone = loan.contact.replace(/\D/g, '');
+            
+            // Formatear número para WhatsApp
+            let formattedNumber = phone;
+            if (phone.startsWith('300') && phone.length === 10) {
+                formattedNumber = '57' + phone;
+            }
+            
+            const message = `Hola ${loan.clientName}, le recordamos que su próximo pago de ${formatCurrency(loan.installment)} vence el ${formatDate(loan.nextPayment)}. Su deuda restante es ${formatCurrency(loan.debtRemaining)}. ¡Gracias!`;
+            
+            const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function shareReceiptWhatsApp() {
+            const receiptContent = document.getElementById('receipt-content');
+            const clientName = receiptContent.dataset.clientName;
+            const contact = receiptContent.dataset.contact;
+            const paymentAmount = receiptContent.dataset.paymentAmount;
+            
+            const phone = contact.replace(/\D/g, '');
+            let formattedNumber = phone;
+            if (phone.startsWith('300') && phone.length === 10) {
+                formattedNumber = '57' + phone;
+            }
+            
+            const message = `✅ COMPROBANTE DE PAGO ✅\n\nCliente: ${clientName}\nMonto Pagado: ${formatCurrency(paymentAmount)}\nFecha: ${new Date().toLocaleDateString()}\n\n¡Gracias por su pago!`;
+            
+            const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // ======================================================================
+        // REPORTES
+        // ======================================================================
+        function exportToExcel() {
+            const data = loans.map(loan => ({
+                'Cliente': loan.clientName,
+                'Contacto': loan.contact,
+                'Monto': loan.amount,
+                'Interés %': (loan.interest * 100),
+                'Total a Pagar': loan.totalToPay,
+                'Deuda Restante': loan.debtRemaining,
+                'Cuotas Pagadas': loan.paidPeriods,
+                'Cuotas Totales': loan.periods,
+                'Estado': loan.status
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Préstamos");
+            XLSX.writeFile(wb, `prestamos_${new Date().getTime()}.xlsx`);
+            
+            showNotification('Archivo Excel exportado correctamente', 'success');
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('report-type').value;
+            const reportMonth = document.getElementById('report-month').value;
+            
+            // Calcular métricas básicas
+            const totalLoans = loans.reduce((sum, loan) => sum + loan.amount, 0);
+            const totalDebt = loans.reduce((sum, loan) => sum + loan.debtRemaining, 0);
+            const totalEarnings = loans.reduce((sum, loan) => {
+                const totalPaid = loan.paidPeriods * loan.installment;
+                const capitalReturned = (loan.amount / loan.periods) * loan.paidPeriods;
+                return sum + (totalPaid - capitalReturned);
+            }, 0);
+            
+            const report = `
+Reporte ${reportType} generado:
+
+Capital disponible: ${formatCurrency(currentCapital)}
+Total préstamos otorgados: ${formatCurrency(totalLoans)}
+Deuda pendiente: ${formatCurrency(totalDebt)}
+Ganancias brutas: ${formatCurrency(totalEarnings)}
+
+Préstamos activos: ${loans.filter(l => l.status === 'active').length}
+Socios activos: ${socios.filter(s => s.status === 'active').length}
+
+Transacciones de capital: ${capitalTransactions.length}
+            `;
+            
+            alert(report);
+        }
+
+        // ======================================================================
+        // CONFIGURACIÓN DE EVENTOS
+        // ======================================================================
+        function setupEventListeners() {
+            console.log('Configurando eventos...');
+            
+            // Tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remover active de todos
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Agregar active al clickeado
+                    this.classList.add('active');
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Formulario de préstamo
+            const loanForm = document.getElementById('loan-form');
+            if (loanForm) {
+                loanForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    addNewLoan();
+                });
+            }
+            
+            // Formulario de socio
+            const socioForm = document.getElementById('socio-form');
+            if (socioForm) {
+                socioForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    addNewSocio();
+                });
+            }
+            
+            // Eventos para cálculos en tiempo real
+            const loanAmountInput = document.getElementById('loan-amount');
+            const loanInterestSelect = document.getElementById('loan-interest');
+            const paymentPeriodsSelect = document.getElementById('payment-periods');
+            
+            if (loanAmountInput) loanAmountInput.addEventListener('input', updateLoanCalculations);
+            if (loanInterestSelect) loanInterestSelect.addEventListener('change', updateLoanCalculations);
+            if (paymentPeriodsSelect) paymentPeriodsSelect.addEventListener('change', updateLoanCalculations);
+            
+            const socioAmountInput = document.getElementById('socio-amount');
+            const socioInterestSelect = document.getElementById('socio-interest');
+            const socioLendingRateSelect = document.getElementById('socio-lending-rate');
+            const socioPeriodsSelect = document.getElementById('socio-periods');
+            
+            if (socioAmountInput) socioAmountInput.addEventListener('input', updateSocioCalculations);
+            if (socioInterestSelect) socioInterestSelect.addEventListener('change', updateSocioCalculations);
+            if (socioLendingRateSelect) socioLendingRateSelect.addEventListener('change', updateSocioCalculations);
+            if (socioPeriodsSelect) socioPeriodsSelect.addEventListener('change', updateSocioCalculations);
+            
+            // Botones de capital
+            const addCapitalBtn = document.getElementById('add-capital-btn');
+            const editCapitalBtn = document.getElementById('edit-capital-btn');
+            const withdrawBtn = document.getElementById('withdraw-btn');
+            
+            if (addCapitalBtn) addCapitalBtn.addEventListener('click', () => openCapitalModal('add'));
+            if (editCapitalBtn) editCapitalBtn.addEventListener('click', () => openCapitalModal('set'));
+            if (withdrawBtn) withdrawBtn.addEventListener('click', () => openCapitalModal('withdraw'));
+            
+            // Modal de capital
+            const closeCapitalModalBtn = document.getElementById('close-capital-modal');
+            const cancelCapitalBtn = document.getElementById('cancel-capital-btn');
+            const confirmCapitalBtn = document.getElementById('confirm-capital-btn');
+            
+            if (closeCapitalModalBtn) closeCapitalModalBtn.addEventListener('click', () => closeModal('capital-modal'));
+            if (cancelCapitalBtn) cancelCapitalBtn.addEventListener('click', () => closeModal('capital-modal'));
+            if (confirmCapitalBtn) confirmCapitalBtn.addEventListener('click', handleCapitalOperation);
+            
+            // Modal de pago
+            const closePaymentModalBtn = document.getElementById('close-payment-modal');
+            const cancelPaymentBtn = document.getElementById('cancel-payment-btn');
+            const confirmPaymentBtn = document.getElementById('confirm-payment-btn');
+            
+            if (closePaymentModalBtn) closePaymentModalBtn.addEventListener('click', () => closeModal('payment-modal'));
+            if (cancelPaymentBtn) cancelPaymentBtn.addEventListener('click', () => closeModal('payment-modal'));
+            if (confirmPaymentBtn) confirmPaymentBtn.addEventListener('click', handlePayment);
+            
+            // Modal de comprobante
+            const closeReceiptBtn = document.getElementById('close-receipt-btn');
+            const printReceiptBtn = document.getElementById('print-receipt-btn');
+            const whatsappReceiptBtn = document.getElementById('whatsapp-receipt-btn');
+            
+            if (closeReceiptBtn) closeReceiptBtn.addEventListener('click', () => closeModal('receipt-modal'));
+            if (printReceiptBtn) printReceiptBtn.addEventListener('click', printReceipt);
+            if (whatsappReceiptBtn) whatsappReceiptBtn.addEventListener('click', shareReceiptWhatsApp);
+            
+            // Exportar Excel
+            const exportExcelBtn = document.getElementById('export-excel-btn');
+            if (exportExcelBtn) exportExcelBtn.addEventListener('click', exportToExcel);
+            
+            // Generar reporte
+            const generateReportBtn = document.getElementById('generate-report-btn');
+            if (generateReportBtn) generateReportBtn.addEventListener('click', generateReport);
+            
+            // Botón de transacciones
+            const viewTransactionsBtn = document.getElementById('view-transactions-btn');
+            if (viewTransactionsBtn) {
+                viewTransactionsBtn.addEventListener('click', function() {
+                    showTransactions();
+                });
+            }
+            
+            console.log('Eventos configurados correctamente');
+        }
+
+        // ======================================================================
+        // FUNCIÓN PARA VER TRANSACCIONES
+        // ======================================================================
+        function showTransactions() {
+            if (capitalTransactions.length === 0) {
+                showNotification('No hay transacciones registradas', 'info');
+                return;
+            }
+            
+            let transactionsHTML = '<h3>Historial de Transacciones de Capital</h3>';
+            transactionsHTML += '<div style="max-height: 400px; overflow-y: auto; margin-top: 20px;">';
+            transactionsHTML += '<table style="width: 100%; border-collapse: collapse;">';
+            transactionsHTML += '<thead><tr>';
+            transactionsHTML += '<th style="padding: 10px; border-bottom: 2px solid var(--gray-light);">Fecha</th>';
+            transactionsHTML += '<th style="padding: 10px; border-bottom: 2px solid var(--gray-light);">Descripción</th>';
+            transactionsHTML += '<th style="padding: 10px; border-bottom: 2px solid var(--gray-light);">Monto</th>';
+            transactionsHTML += '<th style="padding: 10px; border-bottom: 2px solid var(--gray-light);">Capital Anterior</th>';
+            transactionsHTML += '<th style="padding: 10px; border-bottom: 2px solid var(--gray-light);">Nuevo Capital</th>';
+            transactionsHTML += '</tr></thead><tbody>';
+            
+            // Ordenar transacciones por fecha (más recientes primero)
+            const sortedTransactions = [...capitalTransactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedTransactions.forEach(transaction => {
+                const amountColor = transaction.amount >= 0 ? 'var(--success)' : 'var(--danger)';
+                const amountSign = transaction.amount >= 0 ? '+' : '';
+                
+                transactionsHTML += `<tr style="border-bottom: 1px solid var(--gray-light);">`;
+                transactionsHTML += `<td style="padding: 10px;">${formatDate(transaction.date)}</td>`;
+                transactionsHTML += `<td style="padding: 10px;">${transaction.description}</td>`;
+                transactionsHTML += `<td style="padding: 10px; color: ${amountColor}; font-weight: bold;">${amountSign}${formatCurrency(transaction.amount)}</td>`;
+                transactionsHTML += `<td style="padding: 10px;">${formatCurrency(transaction.previousCapital)}</td>`;
+                transactionsHTML += `<td style="padding: 10px; font-weight: bold;">${formatCurrency(transaction.newCapital)}</td>`;
+                transactionsHTML += `</tr>`;
+            });
+            
+            transactionsHTML += '</tbody></table></div>';
+            
+            // Crear modal para mostrar transacciones
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'transactions-modal';
+            modal.style.display = 'flex';
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Historial de Transacciones</h3>
+                        <button class="close-btn" onclick="document.getElementById('transactions-modal').remove()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        ${transactionsHTML}
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-light" onclick="document.getElementById('transactions-modal').remove()">Cerrar</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // ======================================================================
+        // INICIALIZACIÓN PRINCIPAL - SIN MODAL VERDE
+        // ======================================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Sistema financiero iniciando...');
+            
+            // Inicializar el sistema
+            initializeSystem();
+            
+            // Configurar eventos
+            setupEventListeners();
+            
+            // Actualizar cálculos iniciales
+            updateLoanCalculations();
+            updateSocioCalculations();
+            
+            console.log('Sistema listo y operativo');
+        });
+    </script>
+</body>
+</html>
